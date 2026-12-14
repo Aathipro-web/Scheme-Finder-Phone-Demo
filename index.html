@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheme Finder by SMS - button phone demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1e6;--ink:#1d2316;--mute:#5b6450;--lime:#c9e24c;--lcd:#b9c98a;--lcd-ink:#1f2a12;--body:#262b22;--key:#3a4034}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Tamil","Noto Sans Devanagari",sans-serif;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center;padding:40px clamp(20px,6vw,90px)}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1;margin:0 0 18px;letter-spacing:-.02em}
+h1 mark{background:var(--lime);padding:0 .15em;border-radius:6px}
+.lead{font-size:1.15rem;line-height:1.55;max-width:34em;color:var(--mute);margin:0 0 26px}
+.steps{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px;max-width:34em}
+.steps li{display:flex;gap:14px;align-items:baseline;font-size:1.05rem}
+.steps b{font-family:"Bricolage Grotesque",sans-serif;background:var(--ink);color:var(--lime);min-width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:.95rem;flex:none}
+.try{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.try button{font:inherit;font-weight:600;border:2px solid var(--ink);background:none;border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink);min-height:44px}
+.try button:hover{background:var(--ink);color:var(--lime)}
+.meter{display:inline-flex;gap:22px;background:var(--ink);color:#e8f0c8;border-radius:14px;padding:14px 20px}
+.meter div span{display:block;font-size:.8rem;color:#a8b588}
+.meter div strong{font-family:"Bricolage Grotesque",sans-serif;font-size:1.7rem;color:var(--lime)}
+.foot{margin-top:18px;font-size:.9rem;color:var(--mute);max-width:36em}
+/* phone */
+.phone{width:300px;background:var(--body);border-radius:44px 44px 56px 56px;padding:26px 22px 30px;box-shadow:0 30px 60px -20px rgba(20,28,10,.55),inset 0 0 0 3px #3b4236}
+.speaker{width:70px;height:6px;border-radius:3px;background:#12150f;margin:0 auto 14px}
+.screen{background:var(--lcd);border-radius:10px;border:5px solid #12150f;height:340px;display:flex;flex-direction:column;font-family:VT323,"Noto Sans Tamil","Noto Sans Devanagari",monospace;color:var(--lcd-ink);overflow:hidden}
+.bar{display:flex;justify-content:space-between;padding:3px 8px;border-bottom:2px solid var(--lcd-ink);font-size:1.15rem;line-height:1}
+.sig{letter-spacing:1px}
+.thread{flex:1;overflow-y:auto;padding:6px 8px;font-size:1.28rem;line-height:1.05;scrollbar-width:none}
+.thread::-webkit-scrollbar{display:none}
+.m{margin:0 0 7px;white-space:pre-wrap;word-break:break-word}
+.m.in{border-left:3px solid var(--lcd-ink);padding-left:6px}
+.m.out{text-align:right;opacity:.85}
+.m.out span{display:inline-block;border:2px solid var(--lcd-ink);padding:0 5px}
+.tag{display:block;font-size:.95rem;opacity:.65;margin-top:1px}
+.compose{border-top:2px solid var(--lcd-ink);padding:4px 8px;font-size:1.3rem;min-height:34px;display:flex;justify-content:space-between;gap:8px}
+.compose .txt{word-break:break-all}
+.compose .txt::after{content:"_";animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.compose .mode{flex:none;font-size:1rem;border:2px solid var(--lcd-ink);padding:0 4px;height:fit-content}
+.soft{display:flex;justify-content:space-between;padding:2px 8px 3px;background:var(--lcd-ink);color:var(--lcd);font-size:1.15rem}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 12px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.k{font:inherit;border:0;background:var(--key);color:#eef2dc;border-radius:12px;height:46px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 0 #171a14;font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:1.15rem}
+.k small{font-size:.58rem;letter-spacing:.14em;color:#9aa584;margin-top:3px;font-weight:600}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #171a14}
+.k.send{background:#5c9a2e}.k.end{background:#a8372c}.k.soft{background:#2f352a;font-size:.8rem;letter-spacing:.06em}
+.k:focus-visible,.try button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (max-width:900px){body{grid-template-columns:1fr;justify-items:center;gap:30px;padding:28px 18px}.phone{order:-1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Scheme Finder on a <mark>button phone</mark></h1>
+  <p class="lead">Many farmers have a basic phone with no internet. They can still find government schemes they qualify for, just by exchanging text messages. Try it on the phone: use the keypad or your keyboard.</p>
+  <ol class="steps">
+    <li><b>1</b><span>Text <strong>KISAN</strong> to the service number</span></li>
+    <li><b>2</b><span>Reply 1, 2 or 3 to pick English, Tamil or Hindi</span></li>
+    <li><b>3</b><span>Answer 6 short questions by sending a number</span></li>
+    <li><b>4</b><span>Get your list of schemes, reply a number for details</span></li>
+  </ol>
+  <div class="try">
+    <button data-send="KISAN">Send KISAN</button>
+    <button data-send="HI">Send HI</button>
+    <button data-send="LIST">Send LIST</button>
+  </div>
+  <div class="meter" aria-live="polite">
+    <div><span>Replies in this chat</span><strong id="nMsg">0</strong></div>
+    <div><span>SMS parts billed</span><strong id="nParts">0</strong></div>
+  </div>
+  <p class="foot">Demo only: this page runs the same questions and eligibility rules as the website, with no real SMS sent. Guide only, not an official decision. Confirm at your Common Service Centre.</p>
+</main>
+
+<div class="phone" role="application" aria-label="Button phone simulator">
+  <div class="speaker"></div>
+  <div class="screen">
+    <div class="bar"><span class="sig">||||</span><span>SMS</span><span id="clock">12:00</span></div>
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <div class="compose"><span class="txt" id="txt"></span><span class="mode" id="mode">123</span></div>
+    <div class="soft"><span>Send</span><span>Delete</span></div>
+  </div>
+  <div class="nav">
+    <button class="k soft" id="bSend">SEND</button>
+    <button class="k send" id="bCall" aria-label="Send">&#9742;</button>
+    <button class="k soft" id="bDel">DELETE</button>
+  </div>
+  <div class="keys" id="keys"></div>
+  <div class="nav" style="margin:12px 0 0">
+    <span></span><button class="k end" id="bEnd" aria-label="Reset phone">END</button><span></span>
+  </div>
+</div>
+
+<script>
+var LI={en:0,ta:1,hi:2};
+var U={
+title:["Find the government schemes you can claim","நீங்கள் பெறக்கூடிய அரசு திட்டங்களைக் கண்டறியுங்கள்","अपने लिए सरकारी योजनाएँ खोजें"],
+sub:["Many families miss pensions, scholarships and insurance they already qualify for. Answer a few questions to see which schemes may apply to you.","பல குடும்பங்கள் தகுதி இருந்தும் ஓய்வூதியம், கல்வி உதவித்தொகை, காப்பீடு போன்றவற்றைப் பெறுவதில்லை. சில கேள்விகளுக்குப் பதிலளித்து உங்களுக்குப் பொருந்தும் திட்டங்களைப் பாருங்கள்.","कई परिवार पात्र होने पर भी पेंशन, छात्रवृत्ति और बीमा का लाभ नहीं ले पाते। कुछ सवालों के जवाब दें और जानें कि कौन सी योजनाएँ आपके लिए हैं।"],
+age:["Age","வயது","उम्र"],gender:["Gender","பாலினம்","लिंग"],
+o_f:["Female","பெண்","महिला"],o_m:["Male","ஆண்","पुरुष"],o_o:["Other","மற்றவை","अन्य"],
+occ:["What do you do?","நீங்கள் என்ன வேலை செய்கிறீர்கள்?","आप क्या काम करते हैं?"],
+o_farmer:["Farmer","விவசாயி","किसान"],o_worker:["Daily wage / unorganised worker","தினக்கூலி / அமைப்புசாரா தொழிலாளி","दिहाड़ी / असंगठित मज़दूर"],
+o_vendor:["Street vendor","தெருவோர வியாபாரி","रेहड़ी-पटरी विक्रेता"],o_biz:["Small business owner","சிறு தொழில் உரிமையாளர்","छोटा व्यवसायी"],
+o_student:["Student","மாணவர்","छात्र"],o_home:["Homemaker","இல்லத்தரசி","गृहिणी"],o_none:["Unemployed","வேலையில்லாதவர்","बेरोज़गार"],
+area:["Where do you live?","நீங்கள் எங்கு வசிக்கிறீர்கள்?","आप कहाँ रहते हैं?"],
+o_rural:["Village (rural)","கிராமம்","गाँव (ग्रामीण)"],o_urban:["Town / city (urban)","நகரம்","शहर (शहरी)"],
+inc:["Yearly family income","குடும்ப ஆண்டு வருமானம்","परिवार की वार्षिक आय"],
+o_i1:["Below ₹1 lakh","₹1 லட்சத்திற்குக் கீழ்","₹1 लाख से कम"],o_i2:["₹1 to 2.5 lakh","₹1 முதல் 2.5 லட்சம்","₹1 से 2.5 लाख"],
+o_i3:["₹2.5 to 8 lakh","₹2.5 முதல் 8 லட்சம்","₹2.5 से 8 लाख"],o_i4:["Above ₹8 lakh","₹8 லட்சத்திற்கு மேல்","₹8 लाख से अधिक"],
+cat:["Category","பிரிவு","श्रेणी"],o_gen:["General","பொது","सामान्य"],
+tick:["Tick all that apply","பொருந்துபவற்றைத் தேர்வு செய்யுங்கள்","जो लागू हो उन्हें चुनें"],
+ration:["I have a ration card","என்னிடம் ரேஷன் அட்டை உள்ளது","मेरे पास राशन कार्ड है"],
+disab:["I have a disability (40% or more)","எனக்கு மாற்றுத்திறன் உள்ளது (40% அல்லது அதற்கு மேல்)","मुझे विकलांगता है (40% या अधिक)"],
+preg:["Pregnant or recently gave birth","கர்ப்பிணி அல்லது சமீபத்தில் குழந்தை பெற்றவர்","गर्भवती या हाल ही में माँ बनी हैं"],
+girl:["I have a daughter under 10","எனக்கு 10 வயதுக்குட்பட்ட மகள் உள்ளார்","मेरी 10 साल से कम उम्र की बेटी है"],
+nobank:["I have no bank account","என்னிடம் வங்கிக் கணக்கு இல்லை","मेरा बैंक खाता नहीं है"],
+nohouse:["I do not have a pucca (concrete) house","என்னிடம் கான்கிரீட் (பக்கா) வீடு இல்லை","मेरे पास पक्का मकान नहीं है"],
+mino:["I belong to a minority community","நான் சிறுபான்மை சமூகத்தைச் சேர்ந்தவன்/ள்","मैं अल्पसंख्यक समुदाय से हूँ"],
+btn:["Show my schemes","என் திட்டங்களைக் காட்டு","मेरी योजनाएँ दिखाएँ"],
+resn:["{n} schemes may apply to you","{n} திட்டங்கள் உங்களுக்குப் பொருந்தலாம்","{n} योजनाएँ आपके लिए हो सकती हैं"],
+res0:["No matches found","பொருத்தமான திட்டங்கள் இல்லை","कोई योजना नहीं मिली"],
+carry:["Take your Aadhaar, income certificate and bank passbook when you apply.","விண்ணப்பிக்கும்போது ஆதார், வருமானச் சான்றிதழ், வங்கிப் புத்தகத்தை எடுத்துச் செல்லுங்கள்.","आवेदन करते समय आधार, आय प्रमाण पत्र और बैंक पासबुक साथ ले जाएँ।"],
+try0:["Try changing your answers, or search on myscheme.gov.in.","பதில்களை மாற்றிப் பாருங்கள் அல்லது myscheme.gov.in இல் தேடுங்கள்.","अपने जवाब बदलकर देखें या myscheme.gov.in पर खोजें।"],
+how:["How to apply:","எப்படி விண்ணப்பிப்பது:","आवेदन कैसे करें:"],
+note:["This is a guide, not an official decision. Rules and amounts differ by state. Confirm on myscheme.gov.in or at your nearest Common Service Centre before applying.","இது வழிகாட்டி மட்டுமே, அதிகாரப்பூர்வ முடிவு அல்ல. விதிகளும் தொகைகளும் மாநிலத்திற்கு மாநிலம் மாறும். விண்ணப்பிக்கும் முன் myscheme.gov.in அல்லது அருகிலுள்ள பொது சேவை மையத்தில் உறுதிசெய்யுங்கள்.","यह केवल मार्गदर्शन है, आधिकारिक निर्णय नहीं। नियम और राशि राज्य के अनुसार बदलती हैं। आवेदन से पहले myscheme.gov.in या नज़दीकी जन सेवा केंद्र पर पुष्टि करें।"],
+agemsg:["Enter an age between 0 and 110.","0 முதல் 110 வரை வயதை உள்ளிடுங்கள்.","0 से 110 के बीच उम्र लिखें।"]
+};
+var D={
+jan:["PM Jan Dhan Yojana","Zero-balance bank account with RuPay card and accident cover.","Visit any bank branch with Aadhaar.","பிரதமர் ஜன்தன் யோஜனா","குறைந்தபட்ச இருப்பு தேவையில்லாத வங்கிக் கணக்கு, ரூபே கார்டு மற்றும் விபத்துக் காப்பீடு.","ஆதாருடன் ஏதாவது ஒரு வங்கிக் கிளைக்குச் செல்லுங்கள்.","प्रधानमंत्री जन धन योजना","शून्य बैलेंस बैंक खाता, रुपे कार्ड और दुर्घटना बीमा।","आधार लेकर किसी भी बैंक शाखा में जाएँ।"],
+kisan:["PM-KISAN","₹6,000 per year in 3 instalments in your bank account.","Register at pmkisan.gov.in or a Common Service Centre. Farmland in your name is needed.","பி.எம்-கிசான்","ஆண்டுக்கு ₹6,000, 3 தவணைகளில் வங்கிக் கணக்கில் செலுத்தப்படும்.","pmkisan.gov.in அல்லது பொது சேவை மையத்தில் பதிவு செய்யுங்கள். உங்கள் பெயரில் நிலம் வேண்டும்.","पीएम-किसान","सालाना ₹6,000, तीन किस्तों में बैंक खाते में।","pmkisan.gov.in या जन सेवा केंद्र पर पंजीकरण करें। ज़मीन आपके नाम होनी चाहिए।"],
+ab:["Ayushman Bharat (PM-JAY)","Free hospital treatment up to ₹5 lakh per family per year.","Check your name at a Common Service Centre or hospital. Age 70+ is covered regardless of income.","ஆயுஷ்மான் பாரத் (PM-JAY)","குடும்பத்திற்கு ஆண்டுக்கு ₹5 லட்சம் வரை இலவச மருத்துவமனை சிகிச்சை.","பொது சேவை மையம் அல்லது மருத்துவமனையில் உங்கள் பெயரைச் சரிபார்க்கவும். 70+ வயதினருக்கு வருமான வரம்பு இல்லை.","आयुष्मान भारत (PM-JAY)","प्रति परिवार प्रति वर्ष ₹5 लाख तक मुफ़्त अस्पताल इलाज।","जन सेवा केंद्र या अस्पताल में अपना नाम जाँचें। 70+ उम्र वालों के लिए आय सीमा नहीं।"],
+ration:["Free ration (PM Garib Kalyan Anna Yojana)","Free grain every month for ration card holders.","Collect at your ration shop. No card? Apply at the state food department.","இலவச ரேஷன் (பி.எம் கரீப் கல்யாண் அன்ன யோஜனா)","ரேஷன் அட்டைதாரர்களுக்கு மாதந்தோறும் இலவச தானியம்.","ரேஷன் கடையில் பெறலாம். அட்டை இல்லையெனில் மாநில உணவுத் துறையில் விண்ணப்பியுங்கள்.","मुफ़्त राशन (पीएम गरीब कल्याण अन्न योजना)","राशन कार्ड धारकों को हर महीने मुफ़्त अनाज।","राशन दुकान से लें। कार्ड नहीं है तो राज्य खाद्य विभाग में आवेदन करें।"],
+mgn:["MGNREGA","Up to 100 days of paid work per year for rural households.","Ask your Gram Panchayat for a job card.","மகாத்மா காந்தி ஊரக வேலை உறுதித் திட்டம்","கிராமப்புறக் குடும்பங்களுக்கு ஆண்டுக்கு 100 நாள் வரை ஊதிய வேலை.","உங்கள் கிராம ஊராட்சியில் வேலை அட்டை கேளுங்கள்.","मनरेगा","ग्रामीण परिवारों को साल में 100 दिन तक वेतन वाला काम।","ग्राम पंचायत से जॉब कार्ड माँगें।"],
+awas:["PM Awas Yojana","Money to build or buy a pucca house.","Apply via Gram Panchayat (rural) or Urban Local Body (urban).","பிரதமர் ஆவாஸ் யோஜனா","கான்கிரீட் வீடு கட்ட அல்லது வாங்க நிதியுதவி.","கிராம ஊராட்சி (கிராமம்) அல்லது நகர்ப்புற உள்ளாட்சி (நகரம்) மூலம் விண்ணப்பியுங்கள்.","प्रधानमंत्री आवास योजना","पक्का घर बनाने या खरीदने के लिए आर्थिक सहायता।","ग्राम पंचायत (ग्रामीण) या नगर निकाय (शहरी) से आवेदन करें।"],
+ujj:["PM Ujjwala Yojana","Free LPG connection for women in low-income households.","Apply at a nearby LPG distributor.","பிரதமர் உஜ்வலா யோஜனா","குறைந்த வருமானக் குடும்பப் பெண்களுக்கு இலவச எரிவாயு இணைப்பு.","அருகிலுள்ள எரிவாயு விநியோகஸ்தரிடம் விண்ணப்பியுங்கள்.","प्रधानमंत्री उज्ज्वला योजना","कम आय वाले परिवारों की महिलाओं को मुफ़्त एलपीजी कनेक्शन।","नज़दीकी एलपीजी वितरक के पास आवेदन करें।"],
+ssy:["Sukanya Samriddhi Yojana","High-interest savings account for a girl's education and marriage.","Open at a post office or bank before she turns 10.","செல்வமகள் சேமிப்புத் திட்டம்","பெண் குழந்தையின் கல்வி, திருமணத்திற்கான அதிக வட்டி சேமிப்புக் கணக்கு.","10 வயதுக்குள் தபால் நிலையம் அல்லது வங்கியில் தொடங்குங்கள்.","सुकन्या समृद्धि योजना","बेटी की पढ़ाई और शादी के लिए ऊँची ब्याज दर वाला बचत खाता।","10 साल की उम्र से पहले डाकघर या बैंक में खोलें।"],
+mv:["PM Matru Vandana Yojana","₹5,000 in instalments for a pregnant woman's first living child.","Register at your Anganwadi or health centre.","பிரதமர் மாத்ரு வந்தனா யோஜனா","முதல் குழந்தைக்காக கர்ப்பிணிக்குத் தவணைகளில் ₹5,000.","அங்கன்வாடி அல்லது சுகாதார மையத்தில் பதிவு செய்யுங்கள்.","प्रधानमंत्री मातृ वंदना योजना","पहले जीवित बच्चे के लिए गर्भवती महिला को किस्तों में ₹5,000।","आंगनवाड़ी या स्वास्थ्य केंद्र में पंजीकरण करें।"],
+sby:["PM Suraksha Bima Yojana","₹2 lakh accident insurance for about ₹20 a year.","Enrol through your bank. Ages 18 to 70.","பிரதமர் சுரக்ஷா பீமா யோஜனா","ஆண்டுக்கு சுமார் ₹20 செலுத்தி ₹2 லட்சம் விபத்துக் காப்பீடு.","உங்கள் வங்கி மூலம் சேருங்கள். வயது 18 முதல் 70.","प्रधानमंत्री सुरक्षा बीमा योजना","लगभग ₹20 सालाना में ₹2 लाख का दुर्घटना बीमा।","अपने बैंक से जुड़ें। उम्र 18 से 70 वर्ष।"],
+jjb:["PM Jeevan Jyoti Bima Yojana","₹2 lakh life insurance for about ₹436 a year.","Enrol through your bank. Ages 18 to 50.","பிரதமர் ஜீவன் ஜோதி பீமா யோஜனா","ஆண்டுக்கு சுமார் ₹436 செலுத்தி ₹2 லட்சம் ஆயுள் காப்பீடு.","உங்கள் வங்கி மூலம் சேருங்கள். வயது 18 முதல் 50.","प्रधानमंत्री जीवन ज्योति बीमा योजना","लगभग ₹436 सालाना में ₹2 लाख का जीवन बीमा।","अपने बैंक से जुड़ें। उम्र 18 से 50 वर्ष।"],
+apy:["Atal Pension Yojana","Fixed monthly pension of ₹1,000 to ₹5,000 after age 60.","Open through your bank. Ages 18 to 40.","அடல் பென்ஷன் யோஜனா","60 வயதுக்குப் பிறகு மாதம் ₹1,000 முதல் ₹5,000 வரை உறுதியான ஓய்வூதியம்.","உங்கள் வங்கி மூலம் தொடங்குங்கள். வயது 18 முதல் 40.","अटल पेंशन योजना","60 साल के बाद हर महीने ₹1,000 से ₹5,000 की तय पेंशन।","अपने बैंक से खाता खोलें। उम्र 18 से 40 वर्ष।"],
+esh:["e-Shram card","Registration for unorganised workers with accident insurance and future benefits.","Register free at eshram.gov.in or a Common Service Centre.","இ-ஷ்ரம் அட்டை","அமைப்புசாரா தொழிலாளர்களுக்கான பதிவு, விபத்துக் காப்பீடு மற்றும் எதிர்கால நலன்கள்.","eshram.gov.in அல்லது பொது சேவை மையத்தில் இலவசமாகப் பதிவு செய்யுங்கள்.","ई-श्रम कार्ड","असंगठित मज़दूरों के लिए पंजीकरण, दुर्घटना बीमा और भविष्य के लाभ।","eshram.gov.in या जन सेवा केंद्र पर मुफ़्त पंजीकरण करें।"],
+svan:["PM SVANidhi","Low-interest loan from ₹10,000 for street vendors.","Apply at pmsvanidhi.mohua.gov.in or through your municipality.","பிரதமர் ஸ்வநிதி","தெருவோர வியாபாரிகளுக்கு ₹10,000 முதல் குறைந்த வட்டிக் கடன்.","pmsvanidhi.mohua.gov.in அல்லது உங்கள் நகராட்சி மூலம் விண்ணப்பியுங்கள்.","पीएम स्वनिधि","रेहड़ी-पटरी वालों के लिए ₹10,000 से कम ब्याज पर कर्ज़।","pmsvanidhi.mohua.gov.in या अपनी नगरपालिका से आवेदन करें।"],
+mud:["PM Mudra Yojana","Loans up to ₹10 lakh for small businesses, no collateral.","Apply at any bank or mudra.org.in.","பிரதமர் முத்ரா யோஜனா","சிறு தொழில்களுக்கு அடமானம் இல்லாமல் ₹10 லட்சம் வரை கடன்.","ஏதாவது ஒரு வங்கி அல்லது mudra.org.in இல் விண்ணப்பியுங்கள்.","प्रधानमंत्री मुद्रा योजना","छोटे व्यवसायों के लिए बिना गारंटी ₹10 लाख तक का कर्ज़।","किसी भी बैंक या mudra.org.in पर आवेदन करें।"],
+nsp:["National Scholarship Portal","Scholarships for SC, ST, OBC and minority students.","Apply on scholarships.gov.in. Income limits vary.","தேசிய கல்வி உதவித்தொகை தளம்","SC, ST, OBC மற்றும் சிறுபான்மை மாணவர்களுக்கு கல்வி உதவித்தொகை.","scholarships.gov.in இல் விண்ணப்பியுங்கள். வருமான வரம்பு மாறுபடும்.","राष्ट्रीय छात्रवृत्ति पोर्टल","SC, ST, OBC और अल्पसंख्यक छात्रों के लिए छात्रवृत्ति।","scholarships.gov.in पर आवेदन करें। आय सीमा अलग-अलग है।"],
+oap:["Old age pension (NSAP)","Monthly pension for elderly people from poor households. States often add more.","Apply at your Panchayat or Taluk office.","முதியோர் ஓய்வூதியம் (NSAP)","ஏழைக் குடும்ப முதியோருக்கு மாதாந்திர ஓய்வூதியம். மாநிலங்கள் கூடுதலாக வழங்குவதுண்டு.","உங்கள் ஊராட்சி அல்லது வட்டாட்சியர் அலுவலகத்தில் விண்ணப்பியுங்கள்.","वृद्धावस्था पेंशन (NSAP)","गरीब परिवारों के बुज़ुर्गों को मासिक पेंशन। राज्य अक्सर और जोड़ते हैं।","अपनी पंचायत या तहसील कार्यालय में आवेदन करें।"],
+dis:["Disability pension and UDID card","Monthly pension for severe disability, plus a national disability ID.","Get UDID at swavlambancard.gov.in, then apply for the pension at the district office.","மாற்றுத்திறனாளி ஓய்வூதியம் மற்றும் UDID அட்டை","கடுமையான மாற்றுத்திறனுக்கு மாதாந்திர ஓய்வூதியம், தேசிய அடையாள அட்டை.","swavlambancard.gov.in இல் UDID பெற்று, மாவட்ட அலுவலகத்தில் ஓய்வூதியத்திற்கு விண்ணப்பியுங்கள்.","दिव्यांग पेंशन और UDID कार्ड","गंभीर विकलांगता के लिए मासिक पेंशन और राष्ट्रीय पहचान पत्र।","swavlambancard.gov.in पर UDID बनवाएँ, फिर ज़िला कार्यालय में पेंशन के लिए आवेदन करें।"]
+};
+var R=[
+["jan",p=>p.nobank],["kisan",p=>p.occ=="farmer"],["ab",p=>p.inc<=2||p.age>=70],["ration",p=>p.ration||p.inc<=2],
+["mgn",p=>p.area=="rural"&&p.age>=18],["awas",p=>p.nohouse&&p.inc<=3],["ujj",p=>p.gender=="f"&&p.age>=18&&p.inc<=2],
+["ssy",p=>p.girl],["mv",p=>p.preg&&p.gender=="f"],["sby",p=>p.age>=18&&p.age<=70],["jjb",p=>p.age>=18&&p.age<=50],
+["apy",p=>p.age>=18&&p.age<=40],["esh",p=>(p.occ=="worker"||p.occ=="vendor"||p.occ=="farmer")&&p.age>=16&&p.age<=59],
+["svan",p=>p.occ=="vendor"],["mud",p=>p.occ=="biz"||p.occ=="vendor"],
+["nsp",p=>p.occ=="student"&&(p.cat!="gen"||p.mino)&&p.inc<=3],["oap",p=>p.age>=60&&p.inc<=2],["dis",p=>p.disab]
+];
+Object.assign(U,{
+priv:["Your answers stay on your phone. Nothing is sent anywhere.","உங்கள் பதில்கள் உங்கள் தொலைபேசியிலேயே இருக்கும். எதுவும் அனுப்பப்படாது.","आपके जवाब आपके फ़ोन में ही रहते हैं। कुछ भी कहीं नहीं भेजा जाता।"],
+next:["Next","அடுத்து","आगे"],
+share:["Share on WhatsApp","WhatsApp இல் பகிர்","WhatsApp पर शेयर करें"],
+copy:["Copy result","நகலெடு","कॉपी करें"],
+copied:["Copied!","நகலெடுக்கப்பட்டது!","कॉपी हो गया!"],
+again:["Start again","மீண்டும் தொடங்கு","फिर से शुरू करें"]});
+
+
+// ---------------------------------------------------------------
+// SMS conversation logic
+// ---------------------------------------------------------------
+var LANGS = ['en', 'ta', 'hi'];
+var T = function (lang, k) { return U[k] ? U[k][LI[lang]] : k; };
+
+// Extra strings that only the SMS version needs
+var S = {
+  pick:   ['Reply a number for details.', 'விவரத்திற்கு எண்ணை அனுப்புங்கள்.', 'जानकारी के लिए नंबर भेजें।'],
+  again:  ['Send HI to start again.', 'மீண்டும் தொடங்க HI அனுப்புங்கள்.', 'फिर से शुरू करने के लिए HI भेजें।'],
+  guide:  ['Guide only. Confirm at your Common Service Centre.', 'வழிகாட்டி மட்டுமே. பொது சேவை மையத்தில் உறுதிசெய்யுங்கள்.', 'केवल मार्गदर्शन। जन सेवा केंद्र पर पुष्टि करें।'],
+  none:   ['None', 'எதுவும் இல்லை', 'कोई नहीं'],
+  badnum: ['Please reply with a number from the list.', 'பட்டியலில் உள்ள எண்ணை அனுப்புங்கள்.', 'सूची में से एक नंबर भेजें।'],
+  expired:['Session ended. Send HI to start.', 'அமர்வு முடிந்தது. தொடங்க HI அனுப்புங்கள்.', 'सत्र समाप्त। शुरू करने के लिए HI भेजें।']
+};
+var s = function (lang, k) { return S[k][LI[lang]]; };
+
+var LANG_PROMPT = 'Scheme Finder\nReply: 1 English  2 தமிழ்  3 हिन्दी';
+
+// Same steps and options as the website
+var STEPS = [
+  { k: 'age',    t: 'num' },
+  { k: 'gender', t: 'one', q: 'gender', o: [['f','o_f'],['m','o_m'],['o','o_o']] },
+  { k: 'occ',    t: 'one', q: 'occ',    o: [['farmer','o_farmer'],['worker','o_worker'],['vendor','o_vendor'],['biz','o_biz'],['student','o_student'],['home','o_home'],['none','o_none'],['other','o_o']] },
+  { k: 'area',   t: 'one', q: 'area',   o: [['rural','o_rural'],['urban','o_urban']] },
+  { k: 'inc',    t: 'one', q: 'inc',    o: [[1,'o_i1'],[2,'o_i2'],[3,'o_i3'],[4,'o_i4']] },
+  { k: 'cat',    t: 'one', q: 'cat',    o: [['gen','o_gen'],['obc','OBC'],['sc','SC'],['st','ST']] },
+  { k: 'tick',   t: 'multi', q: 'tick', o: ['ration','disab','preg','girl','nobank','nohouse','mino'] }
+];
+
+var sessions = new Map();
+
+function stepsFor(sess) {
+  return STEPS.filter(function (st) { return !(st.k === 'occ' && sess.preset); });
+}
+
+function ask(sess) {
+  var st = stepsFor(sess)[sess.i], L = sess.lang;
+  if (st.t === 'num') return T(L, 'age') + '?';
+  var qt = T(L, st.q);
+  var out = [st.t === 'multi' || /\?$/.test(qt) ? qt : qt + '?'];
+  st.o.forEach(function (o, n) {
+    var label = st.t === 'multi' ? T(L, o) : T(L, o[1]);
+    out.push((n + 1) + ' ' + label);
+  });
+  if (st.t === 'multi') out.push('0 ' + s(L, 'none'));
+  return out.join('\n');
+}
+
+function matches(sess) {
+  return R.filter(function (r) { return r[1](sess.a); });
+}
+
+function listReply(sess) {
+  var L = sess.lang, m = matches(sess);
+  sess.list = m.map(function (r) { return r[0]; });
+  if (!m.length) return T(L, 'res0') + '\n' + T(L, 'try0') + '\n' + s(L, 'again');
+  var out = [T(L, 'resn').replace('{n}', m.length)];
+  m.forEach(function (r, n) { out.push((n + 1) + ' ' + D[r[0]][LI[L] * 3]); });
+  out.push(s(L, 'pick'));
+  out.push(s(L, 'guide'));
+  return out.join('\n');
+}
+
+function detailReply(sess, n) {
+  var L = sess.lang, i = LI[L] * 3, d = D[sess.list[n - 1]];
+  return d[i] + '\n' + d[i + 1] + '\n' + d[i + 2] + '\n' + s(L, 'pick') + ' ' + s(L, 'again');
+}
+
+function start(from, preset) {
+  var sess = { t: Date.now(), phase: 'lang', lang: 'en', a: {}, i: 0, list: [], preset: preset };
+  sessions.set(from, sess);
+  return LANG_PROMPT;
+}
+
+// One incoming SMS in, one reply out
+function handle(from, body) {
+  return handle2(from, body);
+}
+
+function handle2(from, body) {
+  var text = String(body || '').trim();
+  var word = text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var sess = sessions.get(from);
+
+  if (['HI','HELLO','START','RESTART','MENU','SCHEME','SCHEMES'].indexOf(word) >= 0) return start(from, false);
+  if (word === 'KISAN' || word === 'FARMER') return start(from, true);
+  if (word === 'STOP') { sessions.delete(from); return 'OK'; }
+  if (!sess) return start(from, false);
+
+  sess.t = Date.now();
+  var L = sess.lang;
+
+  if (sess.phase === 'lang') {
+    var c = parseInt(text, 10);
+    if (!(c >= 1 && c <= 3)) return LANG_PROMPT;
+    sess.lang = LANGS[c - 1];
+    sess.phase = 'ask';
+    sess.i = 0;
+    if (sess.preset) sess.a.occ = 'farmer';
+    return ask(sess);
+  }
+
+  if (sess.phase === 'done') {
+    if (word === 'LIST') return listReply(sess);
+    var n = parseInt(text, 10);
+    if (n >= 1 && n <= sess.list.length) return detailReply(sess, n);
+    return s(L, 'badnum');
+  }
+
+  // phase === 'ask'
+  var steps = stepsFor(sess), st = steps[sess.i];
+
+  if (st.t === 'num') {
+    var age = parseInt(text, 10);
+    if (isNaN(age) || age < 0 || age > 110) return T(L, 'agemsg');
+    sess.a.age = age;
+  } else if (st.t === 'one') {
+    var k = parseInt(text, 10);
+    if (!(k >= 1 && k <= st.o.length)) return s(L, 'badnum') + '\n' + ask(sess);
+    sess.a[st.k] = st.o[k - 1][0];
+  } else {
+    var picks = text.match(/[0-9]/g) || [];
+    var bad = picks.some(function (d) { return +d > st.o.length; });
+    if (!picks.length || bad) return s(L, 'badnum') + '\n' + ask(sess);
+    st.o.forEach(function (key) { sess.a[key] = false; });
+    picks.forEach(function (d) { if (+d >= 1) sess.a[st.o[+d - 1]] = true; });
+  }
+
+  sess.i++;
+  if (sess.i >= steps.length) { sess.phase = 'done'; return listReply(sess); }
+  return ask(sess);
+}
+
+
+
+
+
+// ---------- phone UI ----------
+var $ = function (id) { return document.getElementById(id); };
+var buf = '', abc = false, lastKey = null, lastAt = 0, cycle = 0, nMsg = 0, nParts = 0;
+var FROM = 'demo-' + Math.random().toString(36).slice(2);
+var LETTERS = { '1': '.,?!1', '2': 'ABC2', '3': 'DEF3', '4': 'GHI4', '5': 'JKL5', '6': 'MNO6', '7': 'PQRS7', '8': 'TUV8', '9': 'WXYZ9', '0': ' 0' };
+
+// SMS billing: GSM-7 is 160/153 per part, anything else (Tamil, Hindi, the rupee sign) is Unicode 70/67
+var GSM = "@\u00a3$\u00a5\u00e8\u00e9\u00f9\u00ec\u00f2\u00c7\n\u00d8\u00f8\r\u00c5\u00e5\u0394_\u03a6\u0393\u039b\u03a9\u03a0\u03a8\u03a3\u0398\u039e\u00c6\u00e6\u00df\u00c9 !\"#\u00a4%&'()*+,-./0123456789:;<=>?\u00a1ABCDEFGHIJKLMNOPQRSTUVWXYZ\u00c4\u00d6\u00d1\u00dc\u00a7\u00bf abcdefghijklmnopqrstuvwxyz\u00e4\u00f6\u00f1\u00fc\u00e0";
+function parts(t) {
+  var uni = false, len = 0, i, c;
+  for (i = 0; i < t.length; i++) {
+    c = t[i];
+    if (GSM.indexOf(c) >= 0) len++;
+    else if ('^{}\\[~]|'.indexOf(c) >= 0) len += 2;
+    else { uni = true; break; }
+  }
+  if (uni) { len = t.length; return { n: len <= 70 ? 1 : Math.ceil(len / 67), uni: true }; }
+  return { n: len <= 160 ? 1 : Math.ceil(len / 153), uni: false };
+}
+
+function draw() { $('txt').textContent = buf; $('mode').textContent = abc ? 'abc' : '123'; }
+function add(cls, text, tag) {
+  var d = document.createElement('div');
+  d.className = 'm ' + cls;
+  if (cls === 'out') { var s = document.createElement('span'); s.textContent = text; d.appendChild(s); }
+  else d.textContent = text;
+  if (tag) { var g = document.createElement('span'); g.className = 'tag'; g.textContent = tag; d.appendChild(g); }
+  $('thread').appendChild(d);
+  $('thread').scrollTop = 1e6;
+}
+function send(text) {
+  text = (text === undefined ? buf : text).trim();
+  if (!text) return;
+  add('out', text);
+  buf = ''; lastKey = null; draw();
+  var reply = handle(FROM, text);
+  setTimeout(function () {
+    var p = parts(reply);
+    nMsg++; nParts += p.n;
+    $('nMsg').textContent = nMsg; $('nParts').textContent = nParts;
+    add('in', reply, p.n + ' SMS' + (p.uni ? ' - Unicode' : ''));
+  }, 650);
+}
+function press(k) {
+  var now = Date.now();
+  if (!abc || !LETTERS[k]) { buf += k; lastKey = null; draw(); return; }
+  if (k === lastKey && now - lastAt < 900) { cycle = (cycle + 1) % LETTERS[k].length; buf = buf.slice(0, -1) + LETTERS[k][cycle]; }
+  else { cycle = 0; buf += LETTERS[k][0]; }
+  lastKey = k; lastAt = now; draw();
+}
+function del() { buf = buf.slice(0, -1); lastKey = null; draw(); }
+function reset() {
+  sessions.clear(); $('thread').innerHTML = ''; buf = ''; abc = false; nMsg = nParts = 0;
+  $('nMsg').textContent = 0; $('nParts').textContent = 0; draw();
+}
+
+[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*','SPACE'],['0',''],['#','ABC/123']].forEach(function (a) {
+  var b = document.createElement('button');
+  b.className = 'k'; b.innerHTML = a[0] + '<small>' + a[1] + '</small>';
+  b.setAttribute('aria-label', 'Key ' + a[0]);
+  b.onclick = function () {
+    if (a[0] === '#') { abc = !abc; lastKey = null; draw(); }
+    else if (a[0] === '*') { buf += ' '; draw(); }
+    else press(a[0]);
+  };
+  $('keys').appendChild(b);
+});
+$('bSend').onclick = $('bCall').onclick = function () { send(); };
+$('bDel').onclick = del;
+$('bEnd').onclick = reset;
+document.querySelectorAll('[data-send]').forEach(function (b) { b.onclick = function () { send(b.dataset.send); }; });
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Enter') { e.preventDefault(); send(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); del(); }
+  else if (e.key.length === 1) { if (e.key === ' ') e.preventDefault(); buf += e.key.toUpperCase(); lastKey = null; draw(); }
+});
+function tick() { var d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+tick(); setInterval(tick, 30000); draw();
+</script>
+</body>
+</html>
